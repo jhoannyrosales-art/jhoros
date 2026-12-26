@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Rutina +Fit — Coach de Entreno y Nutrición</title>
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              yellow: '#FAB900',
+              yellowDark: '#D99E00',
+              charcoal: '#3D3D3D',
+              charcoalDark: '#262626',
+              grayLight: '#C4C7C4',
+              bg: '#F4F5F6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-brand-bg min-h-screen pb-24">
+
+  <!-- App Shell -->
+  <div class="max-w-md mx-auto min-h-screen bg-brand-bg relative">
+
+    <!-- Top Header (fondo blanco puro según Manual de Identidad Corporativa) -->
+    <header class="sticky top-0 z-30 bg-white text-brand-charcoal px-4 pt-2.5 pb-2.5 shadow-sm border-b-2 border-brand-yellow">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <img src="logo-masfit.png" alt="+FiT Wellness Center" class="h-7 w-auto max-w-full object-contain block" />
+          <p id="headerSubtitle" class="text-[10.5px] font-semibold text-gray-500 mt-0.5 leading-tight truncate">Cargando...</p>
+        </div>
+        <button id="unitToggleBtn" type="button" class="tap-btn shrink-0 px-3 py-1 rounded-full bg-brand-charcoal hover:bg-brand-charcoalDark text-brand-yellow text-[11px] font-extrabold tracking-wide transition">
+          KG
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="px-3.5 pt-3.5 space-y-3.5">
+
+      <!-- ==================== VIEW: ENTRENO ==================== -->
+      <section id="view-entreno" class="space-y-3">
+        <!-- Day Selector Pills -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="dayPills"></div>
+
+        <!-- Active Workout Banner -->
+        <div id="workoutBanner" class="bg-brand-charcoal text-white rounded-2xl p-4 card-shadow relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-brand-yellow/15 pointer-events-none"></div>
+          <div class="flex items-start justify-between gap-2 relative z-10">
+            <div>
+              <span id="bannerTag" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-yellow text-brand-charcoal mb-1.5">
+                Entreno del día
+              </span>
+              <h2 id="bannerTitle" class="text-lg font-extrabold leading-tight">Pierna A — Glúteos</h2>
+              <p id="bannerMeta" class="text-xs text-gray-300 mt-0.5">6:00 PM · 6 ejercicios · ~55 min</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="sessionTimerDisplay" class="font-mono text-sm font-bold text-brand-yellow">00:00</div>
+              <button id="toggleSessionTimerBtn" type="button" class="mt-1 text-[10px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 font-semibold">
+                Iniciar
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-3 relative z-10">
+            <div class="flex justify-between text-[11px] text-gray-300 mb-1">
+              <span id="progressText">0 de 0 series completadas</span>
+              <span id="volumeText" class="font-semibold text-brand-yellow">0 kg movidos</span>
+            </div>
+            <div class="h-2 w-full bg-white/15 rounded-full overflow-hidden">
+              <div id="workoutProgressBar" class="h-full bg-brand-yellow transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise List -->
+        <div id="exerciseList" class="space-y-3"></div>
+
+        <!-- Complete Workout Button -->
+        <div id="finishWorkoutWrap" class="pt-1 pb-2">
+          <button id="finishWorkoutBtn" type="button" class="tap-btn w-full py-3.5 rounded-2xl bg-brand-yellow hover:bg-brand-yellowDark text-brand-charcoal font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            Finalizar y guardar entrenamiento
+          </button>
+        </div>
+
+        <!-- Rest Day Card (shown when viewing rest day) -->
+        <div id="restDayCard" class="hidden bg-white rounded-2xl p-5 text-center card-shadow space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 flex items-center justify-center text-brand-yellow">
+            <i data-lucide="moon" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-brand-charcoal">Hoy toca descanso activo</h3>
+            <p class="text-xs text-gray-500 mt-1">
+              Tu músculo crece cuando descansas. Camina 20–30 min suaves, hidrátate bien y respeta tu meta de <strong>1,650 kcal</strong> (160 g de proteína).
+            </p>
+          </div>
+          <button type="button" id="goToNextWorkoutBtn" class="tap-btn px-4 py-2 rounded-xl bg-brand-charcoal text-white text-xs font-bold">
+            Ver próximo entrenamiento
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: NUTRICIÓN ==================== -->
+      <section id="view-nutricion" class="hidden space-y-3">
+        <!-- Day Type Switch -->
+        <div class="bg-white rounded-2xl p-1.5 flex card-shadow">
+          <button type="button" data-daytype="training" class="daytype-btn flex-1 py-2 rounded-xl text-xs font-bold transition">
+            Entreno (1,800 kcal)
+          </button>
+          <button type="button" data-daytype="rest" class="daytype-btn flex-1 py-2 rounded-xl text-xs font-bold transition">
+            Descanso (1,650 kcal)
+          </button>
+        </div>
+
+        <!-- Calorie & Macro Summary Card -->
+        <div class="bg-brand-charcoal text-white rounded-2xl p-4 card-shadow">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-gray-300 font-semibold">Calorías restantes</p>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="calRemaining" class="text-3xl font-extrabold text-brand-yellow">1,800</span>
+                <span class="text-xs text-gray-300">kcal</span>
+              </div>
+              <p id="calSubtext" class="text-[11px] text-gray-300 mt-0.5">Consumido: 0 / Meta: 1,800 kcal</p>
+            </div>
+            <!-- Compact SVG Donut -->
+            <div class="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#525252" stroke-width="3.2" />
+                <circle id="calRingCircle" cx="18" cy="18" r="15.5" fill="none" stroke="#FAB900" stroke-width="3.2"
+                  stroke-dasharray="97.4" stroke-dashoffset="97.4" stroke-linecap="round" class="transition-all duration-300" />
+              </svg>
+              <div id="calPercentText" class="absolute inset-0 flex items-center justify-center text-xs font-extrabold">0%</div>
+            </div>
+          </div>
+
+          <!-- Macros Bars -->
+          <div class="grid grid-cols-3 gap-2.5 mt-4">
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="flex justify-between text-[10px] font-semibold">
+                <span class="text-amber-300">Proteína</span>
+                <span id="macroPText">0/160g</span>
+              </div>
+              <div class="h-1.5 bg-white/15 rounded-full mt-1.5 overflow-hidden">
+                <div id="macroPBar" class="h-full bg-brand-yellow rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="flex justify-between text-[10px] font-semibold">
+                <span class="text-sky-300">Carbos</span>
+                <span id="macroCText">0/178g</span>
+              </div>
+              <div class="h-1.5 bg-white/15 rounded-full mt-1.5 overflow-hidden">
+                <div id="macroCBar" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-2">
+              <div class="flex justify-between text-[10px] font-semibold">
+                <span class="text-emerald-300">Grasas</span>
+                <span id="macroGText">0/50g</span>
+              </div>
+              <div class="h-1.5 bg-white/15 rounded-full mt-1.5 overflow-hidden">
+                <div id="macroGBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Tracker -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center text-sky-500">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="text-xs font-extrabold text-brand-charcoal">Agua del día</p>
+              <p id="waterText" class="text-[11px] text-gray-500">0.0 / 3.0 L (0 vasos)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="waterMinusBtn" type="button" class="tap-btn w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold text-sm text-gray-700">−</button>
+            <button id="waterPlusBtn" type="button" class="tap-btn px-2.5 h-8 rounded-lg bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs">+250ml</button>
+          </div>
+        </div>
+
+        <!-- Quick Add Venezuelan-friendly Meals -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal">Agregar rápido (tu plan base)</h3>
+            <button id="openCustomMealBtn" type="button" class="tap-btn text-[11px] font-bold text-amber-600 flex items-center gap-1">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Otra comida
+            </button>
+          </div>
+          <div id="quickMealsGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Today's Logged Meals -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal">Comidas de hoy</h3>
+            <button id="clearMealsBtn" type="button" class="text-[11px] font-semibold text-gray-400 hover:text-red-500">Reiniciar día</button>
+          </div>
+          <div id="mealsLogList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PROGRESO ==================== -->
+      <section id="view-progreso" class="hidden space-y-3">
+        <!-- KPI Row -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Peso actual</p>
+            <p id="kpiWeight" class="text-lg font-extrabold text-brand-charcoal mt-0.5">85.0 kg</p>
+            <p class="text-[10px] text-amber-600 font-semibold">Meta: 75.0 kg</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Sesiones</p>
+            <p id="kpiWorkouts" class="text-lg font-extrabold text-brand-charcoal mt-0.5">0</p>
+            <p class="text-[10px] text-gray-400 font-semibold">Registradas</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3 card-shadow text-center">
+            <p class="text-[10px] font-semibold text-gray-500 uppercase">Esta semana</p>
+            <p id="kpiWeek" class="text-lg font-extrabold text-brand-charcoal mt-0.5">0/4</p>
+            <p class="text-[10px] text-gray-400 font-semibold">Entrenos</p>
+          </div>
+        </div>
+
+        <!-- Log Weight Card -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal">Registrar peso corporal</h3>
+          <form id="weightForm" class="flex gap-2">
+            <input id="weightInput" type="number" step="0.1" min="40" max="200" placeholder="Ej: 84.4"
+              class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-yellow" required />
+            <button type="submit" class="tap-btn px-4 py-2 rounded-xl bg-brand-charcoal text-white text-xs font-bold">
+              Guardar
+            </button>
+          </form>
+        </div>
+
+        <!-- Weight Chart -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal">Evolución de peso</h3>
+            <span class="text-[10px] text-gray-400 font-medium">Objetivo: −10 kg</span>
+          </div>
+          <div class="relative h-52">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Workout Volume Chart -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow">
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal mb-2">Volumen por sesión</h3>
+          <div class="relative h-48">
+            <canvas id="volumeChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Workout History -->
+        <div class="bg-white rounded-2xl p-3.5 card-shadow space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal">Historial reciente</h3>
+          <div id="workoutHistoryList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: PLAN / AJUSTES ==================== -->
+      <section id="view-plan" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 card-shadow space-y-3">
+          <h3 class="text-sm font-extrabold text-brand-charcoal">Tu horario semanal (6:00 PM)</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-gray-100">
+              <span class="font-bold">Lunes</span>
+              <span class="text-gray-600">Pierna A (Glúteos / Cuádriceps) · 1,800 kcal</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100">
+              <span class="font-bold">Martes</span>
+              <span class="text-gray-600">Torso A (Espalda / Hombro lat.) · 1,800 kcal</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100">
+              <span class="font-bold text-gray-400">Miércoles</span>
+              <span class="text-gray-400">Descanso activo · 1,650 kcal</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100">
+              <span class="font-bold">Jueves</span>
+              <span class="text-gray-600">Pierna B (Glúteos / Isquios) · 1,800 kcal</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-gray-100">
+              <span class="font-bold">Viernes</span>
+              <span class="text-gray-600">Torso B (Espalda / Hombros / Brazos) · 1,800 kcal</span>
+            </div>
+            <div class="flex justify-between py-1.5">
+              <span class="font-bold text-gray-400">Sáb / Dom</span>
+              <span class="text-gray-400">Descanso / Cardio suave · 1,650 kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 card-shadow space-y-3">
+          <h3 class="text-sm font-extrabold text-brand-charcoal">Preferencias</h3>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold">Sonido al terminar descanso</p>
+              <p class="text-[11px] text-gray-500">Beep suave al llegar a 00:00</p>
+            </div>
+            <button id="soundToggleBtn" type="button" class="w-11 h-6 rounded-full bg-brand-yellow relative transition">
+              <span id="soundKnob" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"></span>
+            </button>
+          </div>
+          <div class="pt-2 border-t border-gray-100 flex gap-2">
+            <button id="exportDataBtn" type="button" class="tap-btn flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-brand-charcoal">
+              Exportar respaldo
+            </button>
+            <button id="resetAllBtn" type="button" class="tap-btn flex-1 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-bold text-red-600">
+              Borrar datos
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-brand-charcoal text-white rounded-2xl p-4 card-shadow space-y-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="smartphone" class="w-4 h-4 text-brand-yellow"></i>
+            <h3 class="text-xs font-extrabold uppercase tracking-wide">Úsala como app en tu teléfono</h3>
+          </div>
+          <p class="text-xs text-gray-300 leading-relaxed">
+            <strong>Android (Chrome):</strong> menú ⋮ → <em>"Agregar a la pantalla principal"</em>.<br/>
+            <strong>iPhone (Safari):</strong> botón compartir ↑ → <em>"Añadir a pantalla de inicio"</em>.
+          </p>
+          <p class="text-[11px] text-gray-400">Todos tus registros se guardan localmente en tu navegador.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Rest Timer Banner -->
+    <div id="restTimerFloat" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[92%] max-w-[400px] z-40 bg-brand-charcoal text-white rounded-2xl px-4 py-2.5 shadow-xl border border-white/10 flex items-center justify-between animate-pop">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-brand-yellow text-brand-charcoal flex items-center justify-center">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <p class="text-[10px] text-gray-300 font-semibold uppercase tracking-wide leading-none">Descanso</p>
+          <p id="restTimerCountdown" class="font-mono text-base font-extrabold text-brand-yellow leading-tight">01:30</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="restPlus15Btn" type="button" class="tap-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold">+15s</button>
+        <button id="restSkipBtn" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-brand-yellow text-brand-charcoal text-[11px] font-extrabold">Omitir</button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white bottom-nav-shadow border-t border-gray-100">
+      <div class="max-w-md mx-auto grid grid-cols-4 px-2 py-1.5">
+        <button type="button" data-tab="entreno" class="nav-btn flex flex-col items-center py-1 rounded-xl text-brand-charcoal">
+          <i data-lucide="dumbbell" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Entreno</span>
+        </button>
+        <button type="button" data-tab="nutricion" class="nav-btn flex flex-col items-center py-1 rounded-xl text-gray-400">
+          <i data-lucide="utensils" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Nutrición</span>
+        </button>
+        <button type="button" data-tab="progreso" class="nav-btn flex flex-col items-center py-1 rounded-xl text-gray-400">
+          <i data-lucide="trending-up" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Progreso</span>
+        </button>
+        <button type="button" data-tab="plan" class="nav-btn flex flex-col items-center py-1 rounded-xl text-gray-400">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Plan</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Exercise Guide Modal -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto space-y-3.5 animate-pop">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="guideMuscle" class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Glúteos</span>
+            <h3 id="guideTitle" class="text-lg font-extrabold text-brand-charcoal mt-1">Hip Thrust</h3>
+          </div>
+          <button id="closeGuideBtn" type="button" class="p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="guideSvgContainer" class="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex items-center justify-center"></div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-gray-50 rounded-xl p-2">
+            <p class="text-[10px] text-gray-500 font-semibold">Series</p>
+            <p id="guideSets" class="text-xs font-extrabold text-brand-charcoal">4 × 8–10</p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-2">
+            <p class="text-[10px] text-gray-500 font-semibold">Descanso</p>
+            <p id="guideRest" class="text-xs font-extrabold text-brand-charcoal">120 s</p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-2">
+            <p class="text-[10px] text-gray-500 font-semibold">Esfuerzo</p>
+            <p id="guideRir" class="text-xs font-extrabold text-brand-charcoal">RIR 1–2</p>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wide text-brand-charcoal mb-1.5">Cómo ejecutarlo bien</h4>
+          <ol id="guideSteps" class="list-decimal list-inside space-y-1.5 text-xs text-gray-700 leading-relaxed"></ol>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <p class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Error común a evitar
+          </p>
+          <p id="guideMistake" class="text-xs text-amber-800 mt-0.5"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Meal Modal -->
+    <div id="customMealModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3 animate-pop">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-brand-charcoal">Agregar comida personalizada</h3>
+          <button id="closeCustomMealBtn" type="button" class="p-1.5 rounded-full bg-gray-100 text-gray-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <form id="customMealForm" class="space-y-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Nombre de la comida</label>
+            <input id="mealName" type="text" placeholder="Ej: Arepa con pollo mechado" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand-yellow focus:outline-none" required />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Calorías (kcal)</label>
+              <input id="mealKcal" type="number" min="0" placeholder="450" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand-yellow focus:outline-none" required />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Proteína (g)</label>
+              <input id="mealP" type="number" min="0" placeholder="35" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand-yellow focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Carbohidratos (g)</label>
+              <input id="mealC" type="number" min="0" placeholder="40" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand-yellow focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Grasas (g)</label>
+              <input id="mealG" type="number" min="0" placeholder="14" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-brand-yellow focus:outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="tap-btn w-full py-3 rounded-xl bg-brand-yellow text-brand-charcoal font-extrabold text-sm mt-2">
+            Registrar comida
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation / Info Modal -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 text-center animate-pop">
+        <div id="confirmIcon" class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-brand-yellow flex items-center justify-center">
+          <i data-lucide="info" class="w-6 h-6"></i>
+        </div>
+        <h3 id="confirmTitle" class="text-base font-extrabold text-brand-charcoal">Confirmar</h3>
+        <p id="confirmMessage" class="text-xs text-gray-600 leading-relaxed"></p>
+        <div class="flex gap-2 pt-1">
+          <button id="confirmCancelBtn" type="button" class="tap-btn flex-1 py-2.5 rounded-xl bg-gray-100 text-xs font-bold text-gray-700">Cancelar</button>
+          <button id="confirmOkBtn" type="button" class="tap-btn flex-1 py-2.5 rounded-xl bg-brand-yellow text-xs font-extrabold text-brand-charcoal">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-brand-charcoal text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap animate-pop">
+      <i data-lucide="check" class="w-3.5 h-3.5 text-brand-yellow"></i>
+      <span id="toastText">Guardado</span>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
